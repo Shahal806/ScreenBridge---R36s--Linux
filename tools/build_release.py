@@ -77,6 +77,7 @@ def build_pc(version: str) -> Path:
             add(zf, desk / name, base + name)
         for f in files_under(ROOT / "client" / "web"):
             add(zf, f, base + "web/" + f.relative_to(ROOT / "client" / "web").as_posix())
+        add(zf, ROOT / "docs" / "ENGLISH.md", base + "ENGLISH.md")
         for name in ("GUIA.pdf", "LICENSE"):
             if (ROOT / name).exists():
                 add(zf, ROOT / name, base + name)
