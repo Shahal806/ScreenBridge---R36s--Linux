@@ -780,3 +780,12 @@ body.idle .lobby-back, body.immersive .lobby-back { top: calc(env(safe-area-inse
 details.advanced { margin: 4px 0 10px; }
 details.advanced > summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 0; list-style-position: inside; }
 details.advanced[open] > summary { margin-bottom: 4px; }
+
+/* Touch tablets: keep the settings and playback controls easy to hit. */
+@media (pointer: coarse) and (min-width: 600px) {
+  body:not(.phone) :is(.idle-dock, #bar, #mini) .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  body:not(.phone) .blob { animation: none; }
+}
