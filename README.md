@@ -1,6 +1,8 @@
 <p align="center"><img src="client/web/logo.svg" width="96" alt="ScreenBridge"></p>
 
 # ScreenBridge
+[English setup and tablet troubleshooting](docs/ENGLISH.md)
+
 
 **Espelhe a tela do seu console portátil RK3326 (R36S e similares) no PC ou iPad, com baixa latência, e toque nos jogos de DS pela tela grande.**
 

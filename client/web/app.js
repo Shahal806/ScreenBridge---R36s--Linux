@@ -461,7 +461,10 @@
 
   function connect() {
     clearTimeout(reconnectTimer);
-    if (ws) { ws.onclose = null; ws.close(); ws = null; }
+    if (ws) {
+      ws.onopen = ws.onmessage = ws.onclose = null;
+      ws.close(); ws = null;
+    }
     if (!host) { setStatus("idle", "Sem console"); overlay("Nenhum console selecionado", launcher ? "Abra as configurações e escolha o R36S." : ""); return; }
     setStatus("wait", "Conectando…");
     overlay("Conectando a " + host + "…", "");
@@ -469,7 +472,12 @@
     try { sock = new WebSocket(wsUrl()); } catch (e) { scheduleReconnect(); return; }
     sock.binaryType = "arraybuffer";
     ws = sock;
+    // A lost Wi-Fi route can leave the browser connecting for a long time.
+    const deadline = setTimeout(() => {
+      if (ws === sock && sock.readyState === WebSocket.CONNECTING) sock.close();
+    }, 10000);
     sock.onopen = () => {
+      clearTimeout(deadline);
       backoff = 500;
       lastDrawn = -1; lastQueued = -1; compSeq = -1; flushQueue(); // a restarted server numbers frames from 0 again
       audioSent = null;  // a new connection knows nothing of what we asked before
@@ -485,13 +493,12 @@
       else onFrame(ev.data);
     };
     sock.onclose = () => {
+      clearTimeout(deadline);
       if (ws !== sock) return;
       ws = null; setPlaying(false); rtcClose(); if (pad) pad.releaseAll();
       if (window.SBlive) window.SBlive.stop();
       if (leftRoom) { setStatus("bad", "Fora da sala"); return; }  // disconnected by the owner, or left: no reconnecting
       if (stopped) { setStatus("bad", "Desconectado"); return; }  // the console dropped this device
-      setStatus("bad", "Desconectado");
-      overlay("Conexão perdida", "Tentando reconectar…");
       scheduleReconnect();
     };
   }
@@ -507,6 +514,9 @@
   }
   function scheduleReconnect() {
     clearTimeout(reconnectTimer);
+    setStatus("bad", "Desconectado");
+    overlay("Nova tentativa em " + (backoff / 1000).toLocaleString("pt-BR") + " s",
+      "Confira o Wi-Fi ou cabo e o endereço no menu ScreenBridge do console.");
     reconnectTimer = setTimeout(connect, backoff);
     backoff = Math.min(5000, backoff * 2);
   }
